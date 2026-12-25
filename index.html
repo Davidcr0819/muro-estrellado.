@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bajo el mismo cielo ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Cormorant Garamond & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        .font-display { font-family: 'Playfair Display', serif; }
+        .font-letter { font-family: 'Cormorant Garamond', serif; }
+        .font-ui { font-family: 'Inter', sans-serif; }
+
+        /* Deep Midnight to Violet-Black Sky Background */
+        body {
+            background: radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, #0f172a 48%, #070514 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Background Star Canvas */
+        #skyCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Translucent Constellation / Polaroid Photo Card */
+        .star-card {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(253, 230, 138, 0.28);
+            box-shadow:
+                0 14px 36px -10px rgba(0, 0, 0, 0.65),
+                0 0 22px rgba(167, 139, 250, 0.08);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.45s ease,
+                        border-color 0.45s ease;
+        }
+
+        .star-card:hover {
+            border-color: rgba(253, 224, 71, 0.65);
+            box-shadow:
+                0 22px 48px -12px rgba(0, 0, 0, 0.8),
+                0 0 30px rgba(251, 191, 36, 0.22);
+        }
+
+        /* Subtle floating animation staggered per card */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(var(--tilt, 0deg)); }
+            50% { transform: translateY(-9px) rotate(var(--tilt, 0deg)); }
+        }
+        .float-card {
+            animation: floatSlow 6.5s ease-in-out infinite;
+        }
+        .float-card:hover {
+            animation-play-state: paused;
+            transform: translateY(-6px) scale(1.03) rotate(0deg);
+        }
+
+        /* Romantic gradient fallbacks when photo file doesn't exist yet */
+        .fallback-1 { background: linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #be185d 100%); }
+        .fallback-2 { background: linear-gradient(135deg, #0f172a 0%, #3730a3 50%, #0284c7 100%); }
+        .fallback-3 { background: linear-gradient(135deg, #4c1d95 0%, #831843 60%, #b45309 100%); }
+        .fallback-4 { background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #ec4899 100%); }
+        .fallback-5 { background: linear-gradient(135deg, #134e4a 0%, #1d4ed8 55%, #581c87 100%); }
+        .fallback-6 { background: linear-gradient(135deg, #581c87 0%, #9d174d 55%, #ca8a04 100%); }
+
+        /* Glassmorphism Bottom Vinyl Player */
+        .glass-player {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(253, 230, 138, 0.22);
+            box-shadow:
+                0 -8px 40px rgba(0, 0, 0, 0.55),
+                0 0 28px rgba(139, 92, 246, 0.14);
+        }
+
+        /* Vinyl Record Disc */
+        .vinyl-disc {
+            background:
+                radial-gradient(circle at center, #fde68a 0%, #d97706 16%, #111827 18%, #09090b 32%, #1f2937 33%, #09090b 35%, #111827 52%, #1f2937 53%, #09090b 55%, #09090b 100%);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12), 0 6px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        @keyframes spinVinyl {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .vinyl-spinning {
+            animation: spinVinyl 5.5s linear infinite;
+        }
+        .vinyl-paused {
+            animation: spinVinyl 5.5s linear infinite;
+            animation-play-state: paused;
+        }
+
+        /* Custom Range Input (Progress Bar) */
+        input[type="range"].player-range {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 9999px;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"].player-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fde68a;
+            box-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
+            cursor: pointer;
+        }
+        input[type="range"].player-range::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border: none;
+            border-radius: 50%;
+            background: #fde68a;
+            box-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
+            cursor: pointer;
+        }
+
+        /* Subtle fade-in for lightbox */
+        #lightbox {
+            transition: opacity 0.3s ease;
+        }
+        #lightboxCard {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="font-ui relative">
+
+    <!-- Animated Starry Sky Canvas (also renders golden click sparkles) -->
+    <canvas id="skyCanvas"></canvas>
+
+    <!-- Hidden Audio Element linked to local audio.mp3 -->
+    <audio id="audioPlayer" src="audio.mp3" preload="metadata"></audio>
+
+    <!-- Main Scrollable Content -->
+    <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-36 sm:pb-40">
+
+        <!-- Subtle Romantic Header -->
+        <header class="text-center mb-10 sm:mb-14 select-none">
+            <p class="text-[11px] uppercase tracking-[0.28em] text-amber-200/70 mb-2 font-medium">
+                ✦ Nuestra constelación ✦
+            </p>
+            <h1 class="font-display text-3xl sm:text-5xl font-semibold text-amber-50 tracking-tight drop-shadow-[0_4px_20px_rgba(251,191,36,0.25)]">
+                Bajo el mismo cielo ✨
+            </h1>
+            <p class="font-letter italic text-xl sm:text-2xl text-indigo-100/85 mt-2">
+                Para ti, mi persona favorita
+            </p>
+            <p class="text-xs text-indigo-200/50 mt-3 tracking-wide">
+                Toca cualquier foto para abrirla • Toca el cielo para pedir un deseo
+            </p>
+        </header>
+
+        <!-- Floating Constellation Photo Wall (6 Cards) -->
+        <main id="photoWall" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-7 md:gap-9 items-center">
+            <!-- Cards are dynamically rendered via JavaScript -->
+        </main>
+
+    </div>
+
+    <!-- Elegant Lightbox Modal -->
+    <div id="lightbox" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md opacity-0" role="dialog" aria-modal="true" aria-label="Vista ampliada de foto">
+        <div id="lightboxCard" class="relative w-full max-w-md rounded-2xl star-card p-3 sm:p-4 transform scale-95 opacity-0">
+            <!-- Close Button -->
+            <button id="closeLightboxBtn" type="button" aria-label="Cerrar foto"
+                class="absolute -top-3.5 -right-3.5 z-20 w-9 h-9 rounded-full bg-slate-900/95 border border-amber-300/50 text-amber-100 hover:bg-amber-500 hover:text-slate-950 transition-colors flex items-center justify-center shadow-lg">
+                ✕
+            </button>
+
+            <!-- Enlarged Photo / Fallback Frame -->
+            <div id="lightboxMediaWrap" class="w-full aspect-[4/5] rounded-xl overflow-hidden relative flex items-center justify-center shadow-inner">
+                <img id="lightboxImg" src="" alt="" class="w-full h-full object-cover hidden">
+                <div id="lightboxFallback" class="w-full h-full flex flex-col items-center justify-center text-center p-6 hidden">
+                    <span id="lightboxFallbackIcon" class="text-5xl mb-3 drop-shadow">✨</span>
+                    <span id="lightboxFallbackLabel" class="font-mono text-sm text-white/85 bg-black/25 px-3 py-1 rounded-full"></span>
+                </div>
+            </div>
+
+            <!-- Romantic Note Below Photo -->
+            <div class="pt-4 pb-1 px-2 text-center">
+                <p id="lightboxCaption" class="font-letter italic text-xl sm:text-2xl text-amber-50 leading-snug"></p>
+                <div class="flex items-center justify-between mt-4 pt-3 border-t border-white/10">
+                    <button id="prevPhotoBtn" type="button" class="px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs sm:text-sm text-amber-100 transition-colors">
+                        ← Anterior
+                    </button>
+                    <span id="lightboxCounter" class="text-xs text-indigo-200/70 font-medium">1 / 6</span>
+                    <button id="nextPhotoBtn" type="button" class="px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs sm:text-sm text-amber-100 transition-colors">
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fixed Glassmorphism Vinyl Music Player -->
+    <footer class="fixed bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md">
+        <!-- Discrete status notice when audio.mp3 is missing -->
+        <div id="audioNotice" class="mb-2 text-center text-[11px] sm:text-xs text-amber-200/95 bg-slate-900/90 border border-amber-400/35 rounded-full py-1.5 px-3.5 shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 mx-auto w-fit max-w-full">
+            Sube audio.mp3 a la misma carpeta para reproducir
+        </div>
+
+        <div class="glass-player rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center gap-3 sm:gap-3.5">
+            <!-- Spinning Vinyl Disc -->
+            <div id="vinylDisc" class="vinyl-disc vinyl-paused w-12 h-12 sm:w-14 sm:h-14 rounded-full flex-shrink-0 flex items-center justify-center relative">
+                <div class="w-2 h-2 rounded-full bg-slate-950 border border-amber-200/60"></div>
+            </div>
+
+            <!-- Track Info & Progress Bar -->
+            <div class="flex-1 min-w-0">
+                <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="font-display text-sm sm:text-base font-semibold text-amber-50 truncate leading-tight">
+                        Piel Canela
+                    </h2>
+                    <span id="timeDisplay" class="text-[10px] sm:text-[11px] text-indigo-200/75 tabular-nums flex-shrink-0">
+                        0:00 / 0:00
+                    </span>
+                </div>
+                <p class="text-[11px] sm:text-xs text-amber-200/75 truncate mb-1.5">
+                    Cuco
+                </p>
+                <input id="progressBar" type="range" min="0" max="100" value="0" aria-label="Progreso de la canción" class="player-range w-full">
+            </div>
+
+            <!-- Play / Pause Button -->
+            <button id="playPauseBtn" type="button" aria-label="Reproducir o pausar"
+                class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/25 flex-shrink-0 transition-transform active:scale-90">
+                <!-- Play Icon -->
+                <svg id="playIcon" class="w-5 h-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <!-- Pause Icon -->
+                <svg id="pauseIcon" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        /* =========================================================
+           1. PHOTO WALL DATA (6 CONSTELLATION CARDS)
+           ========================================================= */
+        const PHOTOS = [
+            {
+                src: 'foto1.jpg',
+                fallbackClass: 'fallback-1',
+                icon: '✨',
+                tilt: '-2.2deg',
+                delay: '0s',
+                shortTitle: 'Tu mirada',
+                caption: 'Me pierdo fácil en tu sonrisa y en cómo iluminas hasta el día más nublado.'
+            },
+            {
+                src: 'foto2.jpg',
+                fallbackClass: 'fallback-2',
+                icon: '🌙',
+                tilt: '1.8deg',
+                delay: '0.8s',
+                shortTitle: 'Bajo la luna',
+                caption: 'No importa la distancia: cuando miro el cielo de noche, siempre pienso en ti.'
+            },
+            {
+                src: 'foto3.jpg',
+                fallbackClass: 'fallback-3',
+                icon: '❤️',
+                tilt: '-1.5deg',
+                delay: '1.4s',
+                shortTitle: 'Mi lugar seguro',
+                caption: 'Contigo todo se siente más bonito, más tranquilo y con mucho más sentido.'
+            },
+            {
+                src: 'foto4.jpg',
+                fallbackClass: 'fallback-4',
+                icon: '💫',
+                tilt: '2.4deg',
+                delay: '0.4s',
+                shortTitle: 'Tu esencia',
+                caption: 'Eres esa canción que no me canso de repetir ni un solo día.'
+            },
+            {
+                src: 'foto5.jpg',
+                fallbackClass: 'fallback-5',
+                icon: '⭐',
+                tilt: '-1.8deg',
+                delay: '1.1s',
+                shortTitle: 'Momentos juntos',
+                caption: 'Gracias por cada risa, cada mensaje y cada recuerdo que guardo con tanto cariño.'
+            },
+            {
+                src: 'foto6.jpg',
+                fallbackClass: 'fallback-6',
+                icon: '💛',
+                tilt: '1.6deg',
+                delay: '1.8s',
+                shortTitle: 'Siempre tú',
+                caption: 'Entre tantas estrellas en el universo, qué suerte haber coincidido contigo.'
+            }
+        ];
+
+        const photoWall = document.getElementById('photoWall');
+        const loadedStatus = new Array(PHOTOS.length).fill(true);
+
+        function buildPhotoWall() {
+            photoWall.innerHTML = '';
+            PHOTOS.forEach((photo, idx) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'star-card float-card rounded-2xl p-2 sm:p-2.5 pb-3.5 sm:pb-4 text-left w-full focus:outline-none focus:ring-2 focus:ring-amber-300/60';
+                card.style.setProperty('--tilt', photo.tilt);
+                card.style.animationDelay = photo.delay;
+                card.setAttribute('aria-label', `Abrir ${photo.shortTitle}`);
+
+                const mediaBox = document.createElement('div');
+                mediaBox.className = `w-full aspect-[4/5] rounded-xl overflow-hidden relative flex items-center justify-center ${photo.fallbackClass}`;
+
+                // Fallback placeholder inside media box
+                const fallbackEl = document.createElement('div');
+                fallbackEl.className = 'absolute inset-0 flex flex-col items-center justify-center p-3 text-center';
+                fallbackEl.innerHTML = `
+                    <span class="text-3xl sm:text-4xl mb-2 drop-shadow">${photo.icon}</span>
+                    <span class="font-mono text-[11px] sm:text-xs text-white/90 bg-black/25 px-2.5 py-1 rounded-full">${photo.src}</span>
+                `;
+
+                const img = document.createElement('img');
+                img.src = photo.src;
+                img.alt = photo.shortTitle;
+                img.className = 'absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500';
+
+                img.addEventListener('load', () => {
+                    loadedStatus[idx] = true;
+                    img.classList.remove('opacity-0');
+                    fallbackEl.classList.add('hidden');
+                });
+
+                img.addEventListener('error', () => {
+                    loadedStatus[idx] = false;
+                    img.classList.add('hidden');
+                    fallbackEl.classList.remove('hidden');
+                });
+
+                mediaBox.appendChild(fallbackEl);
+                mediaBox.appendChild(img);
+
+                const label = document.createElement('p');
+                label.className = 'font-letter italic text-base sm:text-lg text-amber-50/90 text-center mt-2.5 leading-tight truncate px-1';
+                label.textContent = photo.shortTitle;
+
+                card.appendChild(mediaBox);
+                card.appendChild(label);
+                card.addEventListener('click', () => openLightbox(idx));
+
+                photoWall.appendChild(card);
+            });
+        }
+        buildPhotoWall();
+
+        /* =========================================================
+           2. LIGHTBOX MODAL LOGIC
+           ========================================================= */
+        const lightbox = document.getElementById('lightbox');
+        const lightboxCard = document.getElementById('lightboxCard');
+        const lightboxMediaWrap = document.getElementById('lightboxMediaWrap');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxFallback = document.getElementById('lightboxFallback');
+        const lightboxFallbackIcon = document.getElementById('lightboxFallbackIcon');
+        const lightboxFallbackLabel = document.getElementById('lightboxFallbackLabel');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+        const lightboxCounter = document.getElementById('lightboxCounter');
+        const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+        const prevPhotoBtn = document.getElementById('prevPhotoBtn');
+        const nextPhotoBtn = document.getElementById('nextPhotoBtn');
+
+        let currentIndex = 0;
+
+        function renderLightboxPhoto(index) {
+            const photo = PHOTOS[index];
+            lightboxCaption.textContent = photo.caption;
+            lightboxCounter.textContent = `${index + 1} / ${PHOTOS.length}`;
+
+            // Reset background class
+            PHOTOS.forEach(p => lightboxMediaWrap.classList.remove(p.fallbackClass));
+            lightboxMediaWrap.classList.add(photo.fallbackClass);
+
+            if (loadedStatus[index]) {
+                lightboxImg.src = photo.src;
+                lightboxImg.alt = photo.shortTitle;
+                lightboxImg.classList.remove('hidden');
+                lightboxFallback.classList.add('hidden');
+                lightboxImg.onerror = () => {
+                    loadedStatus[index] = false;
+                    lightboxImg.classList.add('hidden');
+                    lightboxFallbackIcon.textContent = photo.icon;
+                    lightboxFallbackLabel.textContent = photo.src;
+                    lightboxFallback.classList.remove('hidden');
+                };
+            } else {
+                lightboxImg.classList.add('hidden');
+                lightboxFallbackIcon.textContent = photo.icon;
+                lightboxFallbackLabel.textContent = photo.src;
+                lightboxFallback.classList.remove('hidden');
+            }
+        }
+
+        function openLightbox(index) {
+            currentIndex = index;
+            renderLightboxPhoto(currentIndex);
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            requestAnimationFrame(() => {
+                lightbox.classList.remove('opacity-0');
+                lightboxCard.classList.remove('scale-95', 'opacity-0');
+                lightboxCard.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function closeLightbox() {
+            lightbox.classList.add('opacity-0');
+            lightboxCard.classList.remove('scale-100', 'opacity-100');
+            lightboxCard.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+                lightbox.classList.remove('flex');
+            }, 260);
+        }
+
+        closeLightboxBtn.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        prevPhotoBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + PHOTOS.length) % PHOTOS.length;
+            renderLightboxPhoto(currentIndex);
+        });
+        nextPhotoBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % PHOTOS.length;
+            renderLightboxPhoto(currentIndex);
+        });
+
+        /* =========================================================
+           3. GLASSMORPHISM VINYL MUSIC PLAYER
+           ========================================================= */
+        const audio = document.getElementById('audioPlayer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const vinylDisc = document.getElementById('vinylDisc');
+        const progressBar = document.getElementById('progressBar');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const audioNotice = document.getElementById('audioNotice');
+
+        let isPlaying = false;
+        let previewMode = false;
+        let audioUnavailable = false;
+        let noticeTimer = null;
+
+        function formatTime(sec) {
+            if (!isFinite(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function setPlayingUI(playing) {
+            isPlaying = playing;
+            if (playing) {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+                vinylDisc.classList.remove('vinyl-paused');
+                vinylDisc.classList.add('vinyl-spinning');
+            } else {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                vinylDisc.classList.remove('vinyl-spinning');
+                vinylDisc.classList.add('vinyl-paused');
+            }
+        }
+
+        function showAudioNotice() {
+            clearTimeout(noticeTimer);
+            audioNotice.classList.remove('opacity-0');
+            noticeTimer = setTimeout(() => {
+                audioNotice.classList.add('opacity-0');
+            }, 4000);
+        }
+
+        audio.addEventListener('error', () => {
+            audioUnavailable = true;
+        });
+
+        audio.addEventListener('loadedmetadata', () => {
+            audioUnavailable = false;
+            timeDisplay.textContent = `0:00 / ${formatTime(audio.duration)}`;
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            if (!isFinite(audio.duration) || audio.duration === 0) return;
+            const pct = (audio.currentTime / audio.duration) * 100;
+            progressBar.value = pct;
+            timeDisplay.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
+        });
+
+        audio.addEventListener('ended', () => {
+            setPlayingUI(false);
+            progressBar.value = 0;
+        });
+
+        progressBar.addEventListener('input', () => {
+            if (isFinite(audio.duration) && audio.duration > 0) {
+                audio.currentTime = (progressBar.value / 100) * audio.duration;
+            }
+        });
+
+        playPauseBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                if (!previewMode) audio.pause();
+                previewMode = false;
+                setPlayingUI(false);
+                return;
+            }
+
+            if (audioUnavailable) {
+                // Spin vinyl smoothly in preview mode with discrete notice
+                previewMode = true;
+                setPlayingUI(true);
+                showAudioNotice();
+                return;
+            }
+
+            audio.play()
+                .then(() => {
+                    previewMode = false;
+                    setPlayingUI(true);
+                })
+                .catch(() => {
+                    previewMode = true;
+                    setPlayingUI(true);
+                    showAudioNotice();
+                });
+        });
+
+        /* =========================================================
+           4. STARRY SKY, SHOOTING STARS & CLICK SPARKLES CANVAS
+           ========================================================= */
+        const skyCanvas = document.getElementById('skyCanvas');
+        const ctx = skyCanvas.getContext('2d');
+        let stars = [];
+        let dust = [];
+        let shootingStars = [];
+        let sparkles = [];
+
+        function resizeSky() {
+            skyCanvas.width = window.innerWidth;
+            skyCanvas.height = window.innerHeight;
+
+            // Twinkling stars
+            stars = [];
+            const starCount = Math.min(130, Math.floor((skyCanvas.width * skyCanvas.height) / 9000));
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * skyCanvas.width,
+                    y: Math.random() * skyCanvas.height,
+                    r: 0.5 + Math.random() * 1.5,
+                    alpha: 0.2 + Math.random() * 0.8,
+                    delta: 0.006 + Math.random() * 0.015,
+                    tint: Math.random() > 0.78 ? '253, 230, 138' : '226, 232, 240'
+                });
+            }
+
+            // Subtle floating ambient dust
+            dust = [];
+            const dustCount = Math.min(28, Math.floor(skyCanvas.width / 45));
+            for (let i = 0; i < dustCount; i++) {
+                dust.push({
+                    x: Math.random() * skyCanvas.width,
+                    y: Math.random() * skyCanvas.height,
+                    r: 1.5 + Math.random() * 2.5,
+                    vy: -0.15 - Math.random() * 0.25,
+                    vx: (Math.random() - 0.5) * 0.2,
+                    alpha: 0.08 + Math.random() * 0.14
+                });
+            }
+        }
+
+        function spawnShootingStar() {
+            shootingStars.push({
+                x: Math.random() * skyCanvas.width * 0.8,
+                y: Math.random() * skyCanvas.height * 0.35,
+                len: 75 + Math.random() * 65,
+                speed: 9 + Math.random() * 6,
+                alpha: 1
+            });
+        }
+
+        function spawnGoldenSparkles(x, y) {
+            for (let i = 0; i < 16; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1.2 + Math.random() * 3.8;
+                sparkles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    r: 1.2 + Math.random() * 2.4,
+                    alpha: 1,
+                    decay: 0.018 + Math.random() * 0.02
+                });
+            }
+        }
+
+        // Trigger golden sparkles when tapping anywhere on the starry background
+        document.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button, input, footer, #lightboxCard')) return;
+            spawnGoldenSparkles(e.clientX, e.clientY);
+        });
+
+        function animateSky() {
+            ctx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+            // Twinkling stars
+            for (const st of stars) {
+                st.alpha += st.delta;
+                if (st.alpha >= 1 || st.alpha <= 0.18) st.delta *= -1;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${st.tint}, ${st.alpha})`;
+                ctx.fill();
+            }
+
+            // Floating dust particles
+            for (const d of dust) {
+                d.y += d.vy;
+                d.x += d.vx;
+                if (d.y < -10) {
+                    d.y = skyCanvas.height + 10;
+                    d.x = Math.random() * skyCanvas.width;
+                }
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(253, 230, 138, ${d.alpha})`;
+                ctx.fill();
+            }
+
+            // Occasional shooting stars
+            if (Math.random() < 0.004 && shootingStars.length < 2) {
+                spawnShootingStar();
+            }
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const s = shootingStars[i];
+                s.x += s.speed;
+                s.y += s.speed * 0.52;
+                s.alpha -= 0.018;
+
+                if (s.alpha <= 0) {
+                    shootingStars.splice(i, 1);
+                    continue;
+                }
+
+                const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.len, s.y - s.len * 0.52);
+                grad.addColorStop(0, `rgba(254, 243, 199, ${s.alpha})`);
+                grad.addColorStop(1, 'rgba(254, 243, 199, 0)');
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(s.x - s.len, s.y - s.len * 0.52);
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+            }
+
+            // Golden click sparkles
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const sp = sparkles[i];
+                sp.x += sp.vx;
+                sp.y += sp.vy;
+                sp.alpha -= sp.decay;
+                if (sp.alpha <= 0) {
+                    sparkles.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(253, 224, 71, ${sp.alpha})`;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#fbbf24';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            requestAnimationFrame(animateSky);
+        }
+
+        window.addEventListener('resize', resizeSky);
+        window.onload = function () {
+            resizeSky();
+            animateSky();
+        };
+    </script>
+</body>
+</html>
